@@ -127,7 +127,8 @@ function olympia_logo_url() {
 }
 
 function olympia_map_query() {
-	return get_theme_mod( 'olympia_map_query', 'Melbourne VIC, Australia' );
+	$q = trim( (string) get_theme_mod( 'olympia_map_query', 'Melbourne VIC, Australia' ) );
+	return '' === $q ? 'Melbourne VIC, Australia' : $q;
 }
 
 function olympia_service_area_text() {
