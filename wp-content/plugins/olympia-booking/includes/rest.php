@@ -59,7 +59,17 @@ function olympia_rest_availability( WP_REST_Request $req ) {
 }
 
 function olympia_client_ip() {
-	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+	// Behind a trusted proxy or CDN, REMOTE_ADDR is the proxy. Enable with:
+	// add_filter( 'olympia_trusted_ip_header', fn() => 'HTTP_X_FORWARDED_FOR' );
+	$header = apply_filters( 'olympia_trusted_ip_header', '' );
+	if ( $header && ! empty( $_SERVER[ $header ] ) ) {
+		$first = trim( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) )[0] );
+		if ( filter_var( $first, FILTER_VALIDATE_IP ) ) {
+			return $first;
+		}
+	}
+	return $ip;
 }
 
 /** Returns true when the client is over the limit. Filter olympia_rate_limit: array( max, window seconds ). */
@@ -173,6 +183,13 @@ function olympia_rest_create_booking( WP_REST_Request $req ) {
 	$id = olympia_insert_booking( $data );
 	if ( is_wp_error( $id ) ) {
 		return olympia_err( 'olympia_save', 'Sorry, we could not save your booking. Please call us.', 500 );
+	}
+	// Re-check after insert: concurrent requests can both pass the earlier check.
+	// The earliest bookings (lowest IDs) keep the slot; later ones are removed.
+	$held = olympia_slot_ids( $date, $slot );
+	if ( array_search( $id, $held, true ) >= (int) $s['slot_capacity'] ) {
+		wp_delete_post( $id, true );
+		return olympia_err( 'olympia_slot_full', 'Sorry, that time was just taken. Please choose another.', 409 );
 	}
 	$b = olympia_get_booking( $id );
 

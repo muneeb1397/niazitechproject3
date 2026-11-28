@@ -7,6 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Seconds an unpaid Stripe booking holds its slot. */
+if ( ! defined( 'OLYMPIA_STRIPE_HOLD' ) ) {
+	define( 'OLYMPIA_STRIPE_HOLD', 1800 );
+}
+
 function olympia_stripe_active( $s ) {
 	return ! empty( $s['stripe_enabled'] ) && '' !== trim( (string) $s['stripe_secret'] );
 }
@@ -27,13 +32,35 @@ function olympia_payment_start( $b, $s ) {
 	return array( 'method' => 'stripe', 'status' => 'unpaid', 'checkout_url' => $res['url'], 'session' => $res['id'], 'error' => null );
 }
 
+/** URL of the page holding the booking form shortcode. Filter olympia_booking_page_url overrides it. */
+function olympia_booking_page_url() {
+	$url = get_transient( 'olympia_booking_page_url' );
+	if ( ! $url ) {
+		$pages = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				's'              => '[olympia_booking_form',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
+		$url = $pages ? get_permalink( $pages[0] ) : home_url( '/book/' );
+		set_transient( 'olympia_booking_page_url', $url, HOUR_IN_SECONDS );
+	}
+	return apply_filters( 'olympia_booking_page_url', $url );
+}
+add_action( 'save_post_page', function () { delete_transient( 'olympia_booking_page_url' ); } );
+
 function olympia_stripe_create_session( $b, $s ) {
-	$base = home_url( '/book/' );
+	$base = olympia_booking_page_url();
 	$body = array(
 		'mode'                 => 'payment',
 		'success_url'          => add_query_arg( 'olympia_paid', $b['reference'], $base ),
 		'cancel_url'           => add_query_arg( 'olympia_cancelled', $b['reference'], $base ),
 		'client_reference_id'  => $b['reference'],
+		'expires_at'           => time() + OLYMPIA_STRIPE_HOLD + 60, // Stripe minimum is 30 minutes.
 		'customer_email'       => $b['email'],
 		'metadata'             => array( 'booking_id' => (string) $b['id'], 'reference' => $b['reference'] ),
 		'line_items'           => array(
@@ -110,6 +137,20 @@ function olympia_stripe_webhook( WP_REST_Request $req ) {
 		$b   = $id ? olympia_get_booking( $id ) : null;
 		if ( $b && ( ! isset( $obj['payment_status'] ) || 'paid' === $obj['payment_status'] ) ) {
 			olympia_update_booking( $id, array( 'payment_status' => 'paid', 'status' => 'cancelled' === $b['status'] ? 'cancelled' : 'confirmed' ) );
+			if ( 'cancelled' !== $b['status'] ) {
+				olympia_send_confirmed_email( olympia_get_booking( $id ) );
+			} else {
+				$s2 = olympia_settings();
+				wp_mail( $s2['owner_email'], 'Payment received on cancelled booking ' . $b['reference'], 'A Stripe payment arrived for cancelled booking ' . $b['reference'] . '. Please check and refund in Stripe if needed.', olympia_mail_headers( $s2 ) );
+			}
+		}
+	}
+	if ( isset( $event['type'] ) && 'checkout.session.expired' === $event['type'] ) {
+		$obj = isset( $event['data']['object'] ) ? $event['data']['object'] : array();
+		$id  = isset( $obj['metadata']['booking_id'] ) ? (int) $obj['metadata']['booking_id'] : 0;
+		$b   = $id ? olympia_get_booking( $id ) : null;
+		if ( $b && 'stripe' === $b['payment_method'] && 'unpaid' === $b['payment_status'] && 'pending' === $b['status'] ) {
+			olympia_update_booking( $id, array( 'status' => 'cancelled' ) );
 		}
 	}
 	return new WP_REST_Response( array( 'received' => true ), 200 );

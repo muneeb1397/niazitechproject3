@@ -19,9 +19,11 @@ function olympia_seo_defaults() {
 		'privacy-policy' => 'Privacy Policy',
 		'terms'          => 'Terms and Conditions',
 	);
+	$rate   = olympia_biz()['rate'];
+	$rate   = '$' . rtrim( rtrim( number_format( (float) $rate, 2, '.', '' ), '0' ), '.' );
 	$desc   = array(
-		'home'           => 'Reliable house cleaning Melbourne families can book online in minutes. Regular, one-off, deep and end of lease cleans from $57 per hour. Get a spotless home.',
-		'services'       => 'Regular home cleaning from $57 per hour, plus one-off, deep clean and end of lease cleaning across Melbourne. See what is included and book online.',
+		'home'           => 'Reliable house cleaning Melbourne families can book online in minutes. Regular, one-off, deep and end of lease cleans from ' . $rate . ' per hour. Get a spotless home.',
+		'services'       => 'Regular home cleaning from ' . $rate . ' per hour, plus one-off, deep clean and end of lease cleaning across Melbourne. See what is included and book online.',
 		'book'           => 'Book your house cleaning in Melbourne online. Choose a service, hours, date and time, see your price instantly and pay after the clean.',
 		'about'          => 'Meet the team behind Olympia Cleaning House, a Melbourne house cleaning business focused on careful, reliable cleans and friendly service.',
 		'contact'        => 'Call, email or WhatsApp Olympia Cleaning House for a house cleaning quote in Melbourne, or send a message through our contact form.',
@@ -32,6 +34,11 @@ function olympia_seo_defaults() {
 		'titles'       => apply_filters( 'olympia_seo_titles', $titles ),
 		'descriptions' => apply_filters( 'olympia_seo_descriptions', $desc ),
 	);
+}
+
+function olympia_is_placeholder_contact( $value, $placeholder ) {
+	$value = trim( (string) $value );
+	return '' === $value || $value === $placeholder;
 }
 
 function olympia_seo_key() {
@@ -98,13 +105,18 @@ function olympia_seo_head() {
 		'@id'         => home_url( '/#business' ),
 		'name'        => get_bloginfo( 'name' ),
 		'url'         => home_url( '/' ),
-		'telephone'   => $b['business_phone'],
-		'email'       => $b['business_email'],
 		'image'       => olympia_logo_url(),
 		'priceRange'  => '$$',
 		'areaServed'  => array( '@type' => 'City', 'name' => 'Melbourne' ),
 		'address'     => array( '@type' => 'PostalAddress', 'addressLocality' => 'Melbourne', 'addressRegion' => 'VIC', 'addressCountry' => 'AU' ),
 	);
+	// Omit contact fields until the client replaces the placeholder defaults.
+	if ( ! olympia_is_placeholder_contact( $b['business_phone'], '0400 000 000' ) ) {
+		$graph['telephone'] = $b['business_phone'];
+	}
+	if ( ! olympia_is_placeholder_contact( $b['business_email'], 'hello@example.com.au' ) ) {
+		$graph['email'] = $b['business_email'];
+	}
 	if ( $same ) {
 		$graph['sameAs'] = $same;
 	}

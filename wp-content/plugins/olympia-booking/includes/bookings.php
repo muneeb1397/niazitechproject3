@@ -90,8 +90,11 @@ function olympia_update_booking( $id, $fields ) {
 	}
 }
 
-/** Number of non-cancelled bookings for a date and slot. */
-function olympia_slot_count( $date, $slot ) {
+/**
+ * IDs (ascending) of bookings holding a date and slot. Unpaid Stripe bookings
+ * stop holding the slot after OLYMPIA_STRIPE_HOLD seconds.
+ */
+function olympia_slot_ids( $date, $slot ) {
 	$q = new WP_Query(
 		array(
 			'post_type'      => 'olympia_booking',
@@ -99,6 +102,8 @@ function olympia_slot_count( $date, $slot ) {
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
 			'meta_query'     => array(
 				'relation' => 'AND',
 				array( 'key' => '_olympia_date', 'value' => $date ),
@@ -107,7 +112,22 @@ function olympia_slot_count( $date, $slot ) {
 			),
 		)
 	);
-	return count( $q->posts );
+	$ids = array();
+	foreach ( $q->posts as $pid ) {
+		if ( 'stripe' === get_post_meta( $pid, '_olympia_payment_method', true )
+			&& 'unpaid' === get_post_meta( $pid, '_olympia_payment_status', true )
+			&& time() - get_post_time( 'U', true, $pid ) > OLYMPIA_STRIPE_HOLD + 120 ) {
+			continue;
+		}
+		$ids[] = (int) $pid;
+	}
+	sort( $ids );
+	return $ids;
+}
+
+/** Number of bookings holding a date and slot. */
+function olympia_slot_count( $date, $slot ) {
+	return count( olympia_slot_ids( $date, $slot ) );
 }
 
 /** Slots for a date with availability: array of array( time, available ). */

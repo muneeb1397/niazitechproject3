@@ -87,3 +87,10 @@ function olympia_send_cancel_email( $b ) {
 	$body = olympia_email_wrap( 'Booking cancelled', $s['cancel_intro'], olympia_summary_table( $b, $s ), $s );
 	return wp_mail( $b['email'], olympia_fill( $s['cancel_subject'], $b ), $body, olympia_mail_headers( $s ) );
 }
+
+function olympia_send_confirmed_email( $b, $heading = 'Booking confirmed', $intro = '' ) {
+	$s    = olympia_settings();
+	$intro = $intro ? $intro : 'Hi ' . $b['name'] . ', your booking is confirmed. We will see you then.';
+	$body = olympia_email_wrap( $heading, $intro, olympia_summary_table( $b, $s ), $s );
+	return wp_mail( $b['email'], $heading . ' ' . $b['reference'], $body, olympia_mail_headers( $s ) );
+}

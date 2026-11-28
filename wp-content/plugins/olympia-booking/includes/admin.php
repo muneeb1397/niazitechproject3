@@ -82,6 +82,7 @@ function olympia_render_booking_edit( $id ) {
 			</select></td></tr>
 			<tr><th>Internal notes</th><td><textarea name="admin_notes" rows="4" class="large-text"><?php echo esc_textarea( $b['admin_notes'] ); ?></textarea></td></tr>
 		</table>
+		<p><label><input type="checkbox" name="notify" value="1"> Email the customer if I confirm or reschedule this booking</label></p>
 		<?php submit_button( 'Save booking' ); ?>
 	</form>
 	<?php if ( 'cancelled' !== $b['status'] ) : ?>
@@ -126,8 +127,43 @@ add_action(
 			$fields['payment_status'] = $p['payment_status'];
 		}
 		$fields['admin_notes'] = isset( $p['admin_notes'] ) ? sanitize_textarea_field( $p['admin_notes'] ) : '';
+		$old = olympia_get_booking( $id );
+		if ( ! $old ) {
+			wp_die( 'Booking not found.', 404 );
+		}
+		$warn = '';
+		$moved = ( isset( $fields['date'] ) && $fields['date'] !== $old['date'] ) || ( isset( $fields['slot'] ) && $fields['slot'] !== $old['slot'] );
+		if ( $moved ) {
+			$s    = olympia_settings();
+			$nd   = isset( $fields['date'] ) ? $fields['date'] : $old['date'];
+			$ns   = isset( $fields['slot'] ) ? $fields['slot'] : $old['slot'];
+			$dow  = (int) gmdate( 'w', strtotime( $nd . ' 12:00:00 UTC' ) );
+			$prob = '';
+			if ( ! in_array( $dow, array_map( 'intval', (array) $s['open_days'] ), true ) ) {
+				$prob = 'we are closed on that day.';
+			} elseif ( olympia_date_blocked( $nd, olympia_blocked_dates() ) ) {
+				$prob = 'that date is blocked.';
+			}
+			$held = array_diff( olympia_slot_ids( $nd, $ns ), array( $id ) );
+			if ( $prob ) {
+				$warn = ' Warning: ' . $prob;
+			} elseif ( count( $held ) >= (int) $s['slot_capacity'] ) {
+				$warn = ' Warning: that slot is already full.';
+			}
+		}
 		olympia_update_booking( $id, $fields );
-		wp_safe_redirect( olympia_bookings_url( array( 'action' => 'edit', 'booking' => $id, 'olympia_msg' => 'Booking saved.' ) ) );
+		$msg = 'Booking saved.' . $warn;
+		$new = olympia_get_booking( $id );
+		if ( ! empty( $p['notify'] ) && 'cancelled' !== $new['status'] ) {
+			if ( $moved ) {
+				olympia_send_confirmed_email( $new, 'Booking updated', 'Hi ' . $new['name'] . ', your booking details have changed. Please see the new details below.' );
+				$msg .= ' Customer emailed the updated details.';
+			} elseif ( 'confirmed' === $new['status'] && 'confirmed' !== $old['status'] ) {
+				olympia_send_confirmed_email( $new );
+				$msg .= ' Customer emailed.';
+			}
+		}
+		wp_safe_redirect( olympia_bookings_url( array( 'action' => 'edit', 'booking' => $id, 'olympia_msg' => $msg ) ) );
 		exit;
 	}
 );
