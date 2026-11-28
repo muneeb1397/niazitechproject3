@@ -8,7 +8,7 @@
 	function hasService(k) { return !!k && C.services.some(function (s) { return s.key === k; }); }
 	var STEPS = ['Service', 'Hours', 'Frequency', 'Area', 'Date and time', 'Extras', 'Your details', 'Review'];
 	var state = {
-		step: 0, service: hasService(C.preselect) ? C.preselect : (C.services[0] ? C.services[0].key : ''), hours: Math.max(C.minHours, 3),
+		step: 0, service: hasService(C.preselect) ? C.preselect : (C.services[0] ? C.services[0].key : ''), hours: C.minHours,
 		frequency: '', area: '', areaOk: false, postcode: '', suburb: '', areaMsg: '',
 		date: '', slot: '', slots: null, extras: [],
 		name: '', phone: '', email: '', address: '', pets: '', access: '', parking: '', notes: '',
