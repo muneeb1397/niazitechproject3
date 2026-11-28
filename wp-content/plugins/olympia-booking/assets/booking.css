@@ -1,0 +1,44 @@
+/* Olympia booking form. Mobile first. Uses theme CSS variables when present. */
+.olympia-booking{--ob-blue:var(--olympia-blue,#1E88E5);--ob-green:var(--olympia-green,#2E9E6B);--ob-ink:#17324d;--ob-line:#d6e4f2;max-width:640px;margin:0 auto;color:var(--ob-ink);font-size:16px}
+.olympia-booking *{box-sizing:border-box}
+.ob-steps{display:flex;gap:4px;list-style:none;margin:0 0 16px;padding:0;overflow-x:auto}
+.ob-steps li{flex:1 0 auto;padding:6px 8px;font-size:12px;border-bottom:3px solid var(--ob-line);color:#6b7f93;white-space:nowrap}
+.ob-steps li.is-on{border-color:var(--ob-blue);color:var(--ob-blue);font-weight:700}
+.ob-steps li.is-done{border-color:var(--ob-green);color:var(--ob-green)}
+.ob-body h3{margin:0 0 12px}
+.ob-cards{display:grid;gap:10px}
+.ob-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:14px;border:2px solid var(--ob-line);border-radius:10px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}
+.ob-card.is-on{border-color:var(--ob-blue);background:#eef6fe}
+.ob-card small{color:#5a6b7b}
+.ob-field{margin-bottom:12px}
+.ob-field label{display:block;font-weight:600;margin-bottom:4px}
+.ob-input{width:100%;padding:12px;border:2px solid var(--ob-line);border-radius:8px;font:inherit;min-height:48px;background:#fff}
+.ob-input:focus,.ob-card:focus-visible,.ob-btn:focus-visible,.ob-day:focus-visible,.ob-slot:focus-visible{outline:3px solid var(--ob-blue);outline-offset:2px}
+.ob-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:300px;overflow-y:auto}
+.ob-day,.ob-slot{border:2px solid var(--ob-line);border-radius:8px;background:#fff;color:inherit;font:inherit;cursor:pointer;min-height:48px}
+.ob-day{display:flex;flex-direction:column;align-items:center;padding:4px}
+.ob-day small{font-size:11px;color:#5a6b7b}
+.ob-day:disabled,.ob-slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.ob-day.is-on,.ob-slot.is-on{border-color:var(--ob-blue);background:var(--ob-blue);color:#fff}
+.ob-day.is-on small{color:#fff}
+.ob-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ob-checks{display:grid;gap:8px}
+.ob-check{display:flex;align-items:center;gap:8px;padding:12px;border:2px solid var(--ob-line);border-radius:8px;min-height:48px}
+.ob-check em{margin-left:auto;color:#5a6b7b}
+.ob-price{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:16px 0;padding:12px 14px;background:#eef6fe;border-radius:10px}
+.ob-price strong{font-size:22px;color:var(--ob-blue)}
+.ob-price small{flex-basis:100%;color:#5a6b7b}
+.ob-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.ob-btn{padding:12px 22px;border:2px solid var(--ob-blue);border-radius:999px;background:#fff;color:var(--ob-blue);font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.ob-primary{background:var(--ob-blue);color:#fff}
+.ob-btn:disabled{opacity:.5;cursor:not-allowed}
+.ob-msg{margin:10px 0;padding:10px 12px;border-radius:8px}
+.ob-msg.ok{background:#e7f6ee;color:#17623f}
+.ob-msg.bad{background:#fdecec;color:#8a1f1f}
+.ob-msg:empty{display:none}
+.ob-summary{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0}
+.ob-summary dt{color:#5a6b7b}
+.ob-summary dd{margin:0;font-weight:600;word-break:break-word}
+.ob-hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.ob-done{padding:20px;border-radius:12px;background:#e7f6ee}
+@media (min-width:600px){.ob-cards{grid-template-columns:1fr 1fr}.ob-steps li{font-size:13px}}
