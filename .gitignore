@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+# WordPress core and runtime data (not part of this repo)
+/wp-admin/
+/wp-includes/
+/wp-*.php
+/index.php
+/xmlrpc.php
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/database/
+wp-content/plugins/*
+!wp-content/plugins/olympia-booking/
+wp-content/themes/*
+!wp-content/themes/olympia-cleaning/
+dist/
+*.zip
+*.log
