@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 96" width="220" height="48" role="img" aria-labelledby="t"><title id="t">Olympia Cleaning House</title>
+<g transform="translate(8 8)">
+<path d="M40 80C14 72 4 50 8 26" fill="none" stroke="#2E9E6B" stroke-width="5" stroke-linecap="round"/>
+<path d="M40 80C66 72 76 50 72 26" fill="none" stroke="#2E9E6B" stroke-width="5" stroke-linecap="round"/>
+<g fill="#2E9E6B"><ellipse cx="11" cy="54" rx="4" ry="8" transform="rotate(-25 11 54)"/><ellipse cx="9" cy="38" rx="4" ry="8" transform="rotate(-10 9 38)"/><ellipse cx="69" cy="54" rx="4" ry="8" transform="rotate(25 69 54)"/><ellipse cx="71" cy="38" rx="4" ry="8" transform="rotate(10 71 38)"/></g>
+<path d="M40 14L64 36V64H16V36Z" fill="#1E88E5"/>
+<rect x="33" y="46" width="14" height="18" rx="2" fill="#fff"/>
+<path d="M40 20l2.2 5.8 5.8 2.2-5.8 2.2L40 36l-2.2-5.8L32 28l5.8-2.2z" fill="#fff" transform="translate(0 -4) scale(1)"/>
+</g>
+<text x="104" y="46" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="32" font-weight="800" fill="#17324d">Olympia</text>
+<text x="104" y="76" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="3" fill="#2E9E6B">CLEANING HOUSE</text>
+</svg>

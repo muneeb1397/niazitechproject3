@@ -12,11 +12,12 @@ BLOCKED="$(date -d 'next wednesday +14 days' +%F)"
 SUNDAY="$(date -d 'next sunday +7 days' +%F)"
 
 MU='<?php add_filter("pre_wp_mail",function($n,$a){$l=get_option("olympia_test_mail",array());$l[]=array("to"=>$a["to"],"subject"=>$a["subject"]);update_option("olympia_test_mail",$l);return true;},10,2); add_action("rest_api_init",function(){register_rest_route("olympia-test/v1","/mails",array("methods"=>"GET","permission_callback"=>"__return_true","callback"=>function(){return get_option("olympia_test_mail",array());}));});'
-SETUP="<?php require '/wordpress/wp-load.php'; update_option('olympia_blocked_dates', array(array('from'=>'$BLOCKED','to'=>'','note'=>'smoke'))); delete_option('olympia_test_mail');"
+SETUP="<?php require '/wordpress/wp-load.php'; olympia_run_setup(); update_option('olympia_blocked_dates', array(array('from'=>'$BLOCKED','to'=>'','note'=>'smoke'))); delete_option('olympia_test_mail');"
 jq -n --arg mu "$MU" --arg setup "$SETUP" '{steps:[
   {step:"mkdir",path:"/wordpress/wp-content/mu-plugins"},
   {step:"writeFile",path:"/wordpress/wp-content/mu-plugins/olympia-test-mail.php",data:$mu},
   {step:"activatePlugin",pluginPath:"olympia-booking/olympia-booking.php"},
+  {step:"activateTheme",themeFolderName:"olympia-cleaning"},
   {step:"runPHP",code:$setup}]}' > "$TMP/blueprint.json"
 
 BLUEPRINT="$TMP/blueprint.json" "$ROOT/scripts/dev.sh" "$PORT" >/tmp/olympia-dev.log 2>&1 &
@@ -25,9 +26,27 @@ for _ in $(seq 1 90); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$BASE/")" = 200 ] && break; sleep 4
 done
 fail=0
-for p in / /book/ /services/ /wp-json/; do
-  c=$(curl -s -o /dev/null -w '%{http_code}' -L "$BASE$p"); echo "$c $p"
+for p in / /book/ /services/ /about/ /contact/ /privacy-policy/ /terms/ /wp-json/; do
+  # Playground's first request per worker can see stale rewrite rules right after setup, so retry once.
+  c=$(curl -s -o /dev/null -w '%{http_code}' -L "$BASE$p")
+  [ "$c" = 200 ] || { sleep 2; c=$(curl -s -o /dev/null -w '%{http_code}' -L "$BASE$p"); }
+  echo "$c $p"
   [ "$c" = 200 ] || fail=1
+done
+
+echo "--- page SEO (unique title, meta description, JSON-LD)"
+: > "$TMP/titles"; : > "$TMP/descs"
+for p in / /book/ /services/ /about/ /contact/ /privacy-policy/ /terms/; do
+  html=$(curl -s -L "$BASE$p")
+  t=$(echo "$html" | grep -o '<title>[^<]*</title>' | head -1)
+  d=$(echo "$html" | grep -o '<meta name="description" content="[^"]*"' | head -1)
+  echo "$t" >> "$TMP/titles"; echo "$d" >> "$TMP/descs"
+  { [ -n "$t" ] && [ -n "$d" ] && echo "$html" | grep -q 'application/ld+json'; } && echo "PASS seo $p" || { echo "FAIL seo $p"; fail=1; }
+done
+[ "$(sort -u "$TMP/titles" | wc -l)" = 7 ] && [ "$(sort -u "$TMP/descs" | wc -l)" = 7 ] && echo "PASS titles and descriptions unique" || { echo "FAIL titles/descriptions not unique"; fail=1; }
+curl -s -L "$BASE/book/" | grep -q 'olympia-booking-app' && echo "PASS book page has booking form" || { echo "FAIL book form"; fail=1; }
+for s in hero services how-it-works why-us reviews service-area faq book-now; do
+  curl -s -L "$BASE/" | grep -q "id=\"$s\"" || { echo "FAIL home section $s"; fail=1; }
 done
 
 echo "--- booking REST"
