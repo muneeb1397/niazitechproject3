@@ -20,6 +20,11 @@ function olympia_booking_form_shortcode() {
 	foreach ( $s['extras'] as $x ) {
 		$extras[] = array( 'key' => $x['key'], 'label' => $x['label'], 'price' => olympia_parse_price( $x['price'] ) );
 	}
+	// Preselect the service from ?service=<key> (theme service cards link here).
+	$preselect = isset( $_GET['service'] ) ? sanitize_title( wp_unslash( $_GET['service'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! in_array( $preselect, wp_list_pluck( $services, 'key' ), true ) ) {
+		$preselect = '';
+	}
 	$freqs = array();
 	foreach ( olympia_frequencies() as $k => $label ) {
 		$freqs[] = array( 'key' => $k, 'label' => $label );
@@ -30,6 +35,7 @@ function olympia_booking_form_shortcode() {
 		array(
 			'api'        => esc_url_raw( rest_url( 'olympia/v1/' ) ),
 			'services'   => $services,
+			'preselect'  => $preselect,
 			'extras'     => $extras,
 			'frequencies' => $freqs,
 			'minHours'   => (float) $s['min_hours'],

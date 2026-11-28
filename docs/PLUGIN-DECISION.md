@@ -14,20 +14,20 @@ The Olympia site uses a small custom plugin, `olympia-booking`, instead of Ameli
 
 ## Free tier comparison
 
-Plugin pricing and tiers change often. The figures below are approximate and were written from the vendors' public information at the time of planning. Check the vendor sites before relying on them.
+Plugin pricing and tiers change often. The figures below were checked against the vendors' public pricing pages ([Amelia](https://wpamelia.com/pricing/), [Bookly](https://www.booking-wp-plugin.com/pricing/)) while writing these docs. Both pages were showing promotional discounts, and the feature split per tier is approximate, so check the vendor sites before relying on them.
 
-| Need | Amelia Lite (free) | Bookly (free) | olympia-booking |
+| Need | Amelia (free Lite edition) | Bookly (free edition) | olympia-booking |
 |---|---|---|---|
-| Hours x hourly rate live pricing | Not available. Services have a fixed duration and price. Duration-based pricing needs a paid tier. | Not available. Services have fixed price per duration. Custom pricing per duration and extras are paid add-ons. | Built in |
-| Recurring bookings (weekly, fortnightly, monthly) | Paid (Pro and above) | Paid add-on (Recurring Appointments) | Built in (frequency recorded per booking) |
-| Postcode or suburb restriction | Not available | Paid add-on (Service Area / Locations style add-ons) | Built in, with editable data file |
-| Extras with TBC price | Extras exist in paid tiers; "TBC" display is not supported | Service Extras is a paid add-on | Built in |
-| Online payments (Stripe) | Paid (Pro and above) | Paid add-on (Stripe) | Built in, OFF by default |
-| Custom form fields (pets, access, parking) | Paid | Paid add-on (Custom Fields) | Built in |
+| Hours x hourly rate live pricing | Not available. Services have set durations and prices. Several durations per service is a paid feature. | Not available. Services have a fixed price per duration. | Built in |
+| Recurring bookings (weekly, fortnightly, monthly) | Paid tiers | Paid tiers | Built in (frequency recorded per booking) |
+| Postcode or suburb restriction | Not available | Not in the core features. Needs a paid tier or add-on. | Built in, with editable data file |
+| Extras with TBC price | Service Extras is a paid feature. A "TBC" display is not supported. | Paid tiers. "TBC" display is not supported. | Built in |
+| Online payments (Stripe) | Paid tiers | Paid tiers | Built in, OFF by default |
+| Custom form fields (pets, access, parking) | Paid tiers (Service Custom Fields) | Paid tiers | Built in |
 | Blocked dates and days off | Basic | Basic | Built in |
-| Email notifications | Basic | Basic, SMS paid | HTML emails, editable text |
+| Email notifications | Basic | Basic, SMS is pay as you go through Bookly Cloud | HTML emails, editable text |
 
-Indicative paid cost: roughly US$59 to US$299 or more per site per year (Amelia Pro, Basic, Standard and Developer tiers) or about US$89 plus US$30 to US$100 per add-on (Bookly Pro and add-ons). Getting the features above would need the paid tier of either plugin.
+Indicative paid cost (per site per year, as listed at time of writing, with discounts shown): Amelia Starter, Standard, Pro and Elite plans sit roughly between US$100 and US$430 depending on tier and discount, with 1 domain on the lower tiers. Bookly lists Pro about US$39 to US$99, Business about US$69 to US$129 and Ultimate about US$159 to US$199 for one site. Getting the features above would need a paid tier of either plugin.
 
 ## Why custom
 
