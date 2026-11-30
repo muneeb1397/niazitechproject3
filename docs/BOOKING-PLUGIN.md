@@ -16,7 +16,7 @@ Services and extras take a price, a blank value, or `TBC`. A blank service price
 
 ## Payments
 
-Stripe is OFF by default and customers pay after the clean. To turn it on, enter the secret key and webhook signing secret, add `https://YOUR-SITE/wp-json/olympia/v1/stripe-webhook` as a Stripe webhook for `checkout.session.completed`, then tick **Take payment online**. A paid webhook marks the booking paid and confirmed. If Stripe is unreachable, the booking is still saved as pay after the clean.
+Stripe is OFF by default and customers pay after the clean. To turn it on, enter the secret key and webhook signing secret, add `https://YOUR-SITE/wp-json/olympia/v1/stripe-webhook` as a Stripe webhook for `checkout.session.completed` and `checkout.session.expired`, then tick **Take payment online**. A paid webhook marks the booking paid and confirmed. An expired session cancels the booking and emails the customer. If Stripe is unreachable, the booking is still saved as pay after the clean.
 
 ## Email delivery
 
@@ -40,5 +40,6 @@ Spam protection: nonce, honeypot field, and a rate limit (10 requests per 10 min
 
 ## Tests
 
+- `scripts/e2e/run.sh` (browser test of the booking flow, contact form and admin; installs Playwright into `.pw/`).
 - `npx @wp-playground/cli php --mount=$PWD:/repo -- /repo/wp-content/plugins/olympia-booking/tests/test-pricing.php` (price, area and date logic).
 - `scripts/smoke-test.sh` boots WordPress and posts valid and invalid bookings to the REST API, checking emails via a capture mu-plugin (needs `jq`).

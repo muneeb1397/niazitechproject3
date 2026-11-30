@@ -150,7 +150,7 @@ Menu **Olympia** (calendar icon) has three screens.
 
 References look like `OLY-00042`. Bookings are stored as a private post type `olympia_booking` (not public, no front end, not in the standard Posts list), with data in `_olympia_*` post meta.
 
-Daily routine: open Bookings > Pending, call or check the details, set Status to **Confirmed**, tick **Email the customer if I confirm or reschedule this booking**, save.
+Daily routine: open Bookings > Pending, call or check the details, set Status to **Confirmed** and save. Confirming always emails the customer. Tick **Email the customer if I reschedule or cancel this booking** when you move a booking to a new date or time.
 
 ## 7. Payments
 
@@ -159,15 +159,15 @@ Daily routine: open Bookings > Pending, call or check the details, set Status to
 To take online payment:
 
 1. Create a Stripe account and get the secret key.
-2. In Stripe, add a webhook endpoint `https://YOUR-SITE/wp-json/olympia/v1/stripe-webhook`. Subscribe to **`checkout.session.completed`** and also **`checkout.session.expired`**. The Settings screen only mentions the first event, but the code also handles the second.
+2. In Stripe, add a webhook endpoint `https://YOUR-SITE/wp-json/olympia/v1/stripe-webhook`. Subscribe to **`checkout.session.completed`** and also **`checkout.session.expired`**. The Settings screen lists both events.
 3. In Olympia > Settings > Payments, paste the Secret key, Publishable key and the webhook signing secret, and tick **Take payment online**. Stripe is used only when the box is ticked and the secret key is not empty.
-4. Update the page text. The Book Online page copy ("You pay after the clean") and the default SEO description for that page say pay after the clean. Edit the page and filter `olympia_seo_descriptions` or the page's `olympia_seo_description` custom field.
+4. Page text follows the setting. The Home page hero, How it works step, FAQ answer "When do I pay?" and the review step of the booking form switch to online payment wording when Stripe is active. The Book Online page copy and its default SEO description no longer promise pay after the clean. If you edited those texts yourself, check them.
 
 Flow with Stripe on:
 
 - The booking is saved with status Pending and payment `unpaid`, and a Stripe Checkout Session is created through the Stripe REST API (no SDK). The customer is redirected to Stripe and returns to the booking page with `?olympia_paid=<reference>` on success or `?olympia_cancelled=<reference>` if they cancel.
 - Webhook `checkout.session.completed` (signature verified, 5 minute tolerance): payment set to Paid, status set to Confirmed, and the "Booking confirmed" email is sent. If the booking was already cancelled, it stays cancelled and the owner gets a "Payment received on cancelled booking" email to check and refund.
-- Webhook `checkout.session.expired`: an unpaid Pending Stripe booking becomes Cancelled, which frees the slot. The customer is not emailed.
+- Webhook `checkout.session.expired`: an unpaid Pending Stripe booking becomes Cancelled, which frees the slot. The customer is emailed "Booking not completed" (nothing was charged, the time was released).
 - If Stripe cannot be reached when creating the session, the booking is kept as pay after the clean and the form shows the error note.
 - The amount is the booking total in the configured currency. Items still marked TBC are not charged.
 
@@ -181,11 +181,11 @@ Sent with `wp_mail`, HTML, with a blue header showing the From name.
 |---|---|---|
 | Booking received | Customer | Automatically on every new booking. Uses Customer subject and intro. |
 | New booking | Owner notification email | Automatically on every new booking. Includes customer contact details, pets, access, parking, notes and an "Open in admin" link. Reply-To is the customer. |
-| Booking confirmed | Customer | Sent only when staff tick "Email the customer if I confirm or reschedule this booking" (unticked by default) while changing a booking to Confirmed, or when Stripe payment completes. |
+| Booking confirmed | Customer | Sent whenever a booking changes to Confirmed in admin (no tick needed), and when Stripe payment completes. Rescheduling a booking sends "Booking updated" only if the notify box is ticked. |
 | Booking updated | Customer | Staff changed the date or time and ticked the same box. |
-| Booking cancelled | Customer | On cancel in admin. The Cancel row action uses the `send_cancel_email` setting (on by default). The Cancel button on the edit screen has its own tick box, pre-ticked from that setting. |
+| Booking cancelled | Customer | On cancel in admin. The Cancel row action and changing Status to Cancelled in the edit form both use the `send_cancel_email` setting (on by default), or the notify box on the edit form. The Cancel button on the edit screen has its own tick box, pre-ticked from that setting. |
 
-Not emailed: a customer whose Stripe session expired, and a booking that staff mark Cancelled through the Status dropdown (only the Cancel actions send the cancellation email).
+Also sent: "Booking not completed" to the customer when a Stripe Checkout session expires unpaid.
 
 Deliverability: shared hosting mail often lands in spam. Install an SMTP plugin (WP Mail SMTP or FluentSMTP) with a mailbox on your domain, and set From email to that address. See `docs/SETUP.md`.
 
@@ -299,10 +299,7 @@ Each has a default so the site works today. Full table in `docs/OPEN-QUESTIONS.m
 These were found in review and are not blockers.
 
 - **Slot capacity race.** The post-save re-check removes most double bookings, but two requests landing at the same moment can still both pass with capacity above 1. Low risk for a small business with the default capacity of 1.
-- **No customer email on Stripe expiry.** The booking is cancelled and the slot freed, but the customer is not told.
-- **Confirmation email is manual.** Staff must tick the notify box each time. The customer already gets a "Booking received" email automatically.
-- **Status change to Cancelled via the dropdown sends no email.** Use the Cancel button instead.
-- **Test coverage is thin.** `tests/test-pricing.php` covers price, area and date logic, and `scripts/smoke-test.sh` covers the REST API and page loads. Payments, webhooks and admin screens are not automated.
+- **Test coverage is thin.** `tests/test-pricing.php` covers price, area and date logic, and `scripts/smoke-test.sh` covers the REST API and page loads. `scripts/smoke-test.sh` also covers Stripe Checkout creation (faked API) and signed completed and expired webhooks, and `scripts/e2e/run.sh` drives the booking form, contact form and admin screens in Chromium (Playwright). Slot locking under real concurrency is not automated.
 - **Prices in emails show `$`.** The currency code is appended, but the symbol is fixed.
 - **Staff access.** Admin screens need an Administrator account. There is no separate staff role.
 
