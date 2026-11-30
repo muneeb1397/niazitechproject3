@@ -82,7 +82,7 @@ function olympia_render_booking_edit( $id ) {
 			</select></td></tr>
 			<tr><th>Internal notes</th><td><textarea name="admin_notes" rows="4" class="large-text"><?php echo esc_textarea( $b['admin_notes'] ); ?></textarea></td></tr>
 		</table>
-		<p><label><input type="checkbox" name="notify" value="1"> Email the customer if I confirm or reschedule this booking</label></p>
+		<p><label><input type="checkbox" name="notify" value="1"> Email the customer if I reschedule or cancel this booking (confirming always emails them)</label></p>
 		<?php submit_button( 'Save booking' ); ?>
 	</form>
 	<?php if ( 'cancelled' !== $b['status'] ) : ?>
@@ -154,14 +154,18 @@ add_action(
 		olympia_update_booking( $id, $fields );
 		$msg = 'Booking saved.' . $warn;
 		$new = olympia_get_booking( $id );
-		if ( ! empty( $p['notify'] ) && 'cancelled' !== $new['status'] ) {
-			if ( $moved ) {
-				olympia_send_confirmed_email( $new, 'Booking updated', 'Hi ' . $new['name'] . ', your booking details have changed. Please see the new details below.' );
-				$msg .= ' Customer emailed the updated details.';
-			} elseif ( 'confirmed' === $new['status'] && 'confirmed' !== $old['status'] ) {
-				olympia_send_confirmed_email( $new );
-				$msg .= ' Customer emailed.';
+		if ( 'confirmed' === $new['status'] && 'confirmed' !== $old['status'] ) {
+			// Confirming always emails the customer.
+			olympia_send_confirmed_email( $new );
+			$msg .= ' Customer emailed the confirmation.';
+		} elseif ( 'cancelled' === $new['status'] && 'cancelled' !== $old['status'] ) {
+			if ( ! empty( $p['notify'] ) || olympia_settings()['send_cancel_email'] ) {
+				olympia_send_cancel_email( $new );
+				$msg .= ' Customer emailed the cancellation.';
 			}
+		} elseif ( $moved && ! empty( $p['notify'] ) && 'cancelled' !== $new['status'] ) {
+			olympia_send_confirmed_email( $new, 'Booking updated', 'Hi ' . $new['name'] . ', your booking details have changed. Please see the new details below.' );
+			$msg .= ' Customer emailed the updated details.';
 		}
 		wp_safe_redirect( olympia_bookings_url( array( 'action' => 'edit', 'booking' => $id, 'olympia_msg' => $msg ) ) );
 		exit;

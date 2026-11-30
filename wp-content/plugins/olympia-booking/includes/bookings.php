@@ -125,6 +125,35 @@ function olympia_slot_ids( $date, $slot ) {
 	return $ids;
 }
 
+/**
+ * Short-lived lock for one date and slot. add_option is atomic (unique option_name), so only one
+ * request holds it. Waits up to about 5 seconds, then proceeds anyway (the post-insert recheck
+ * in create-booking still protects capacity). Stale locks expire after 30 seconds.
+ */
+function olympia_slot_lock( $date, $slot ) {
+	$name = 'olympia_lock_' . md5( $date . '|' . $slot );
+	for ( $i = 0; $i < 50; $i++ ) {
+		if ( add_option( $name, time(), '', 'no' ) ) {
+			return $name;
+		}
+		wp_cache_delete( $name, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		$t = (int) get_option( $name, 0 );
+		if ( $t && time() - $t > 30 ) {
+			delete_option( $name );
+		}
+		usleep( 100000 );
+	}
+	return '';
+}
+
+function olympia_slot_unlock( $name ) {
+	if ( $name ) {
+		delete_option( $name );
+	}
+}
+
 /** Number of bookings holding a date and slot. */
 function olympia_slot_count( $date, $slot ) {
 	return count( olympia_slot_ids( $date, $slot ) );

@@ -24,7 +24,7 @@ function olympia_seo_defaults() {
 	$desc   = array(
 		'home'           => 'Reliable house cleaning Melbourne families can book online in minutes. Regular, one-off, deep and end of lease cleans from ' . $rate . ' per hour. Get a spotless home.',
 		'services'       => 'Regular home cleaning from ' . $rate . ' per hour, plus one-off, deep clean and end of lease cleaning across Melbourne. See what is included and book online.',
-		'book'           => 'Book your house cleaning in Melbourne online. Choose a service, hours, date and time, see your price instantly and pay after the clean.',
+		'book'           => 'Book your house cleaning in Melbourne online. Choose a service, hours, date and time, see your price instantly and get a confirmation straight away.',
 		'about'          => 'Meet the team behind Olympia Cleaning House, a Melbourne house cleaning business focused on careful, reliable cleans and friendly service.',
 		'contact'        => 'Call, email or WhatsApp Olympia Cleaning House for a house cleaning quote in Melbourne, or send a message through our contact form.',
 		'privacy-policy' => 'How Olympia Cleaning House collects, uses and protects your personal information when you book a house clean in Melbourne.',
