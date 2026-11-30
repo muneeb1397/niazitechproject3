@@ -4,6 +4,9 @@
 	var C = window.OlympiaBooking;
 	var root = document.getElementById('olympia-booking-app');
 	if (!C || !root) { return; }
+	// wp_localize_script turns top level scalars into strings, so coerce numbers before doing arithmetic.
+	C.minHours = parseFloat(C.minHours) || 2;
+	C.maxHours = parseFloat(C.maxHours) || 8;
 
 	function hasService(k) { return !!k && C.services.some(function (s) { return s.key === k; }); }
 	var STEPS = ['Service', 'Hours', 'Frequency', 'Area', 'Date and time', 'Extras', 'Your details', 'Review'];
