@@ -17,3 +17,4 @@ wp-content/themes/*
 dist/
 *.zip
 *.log
+.pw/
