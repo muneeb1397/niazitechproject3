@@ -94,3 +94,11 @@ function olympia_send_confirmed_email( $b, $heading = 'Booking confirmed', $intr
 	$body = olympia_email_wrap( $heading, $intro, olympia_summary_table( $b, $s ), $s );
 	return wp_mail( $b['email'], $heading . ' ' . $b['reference'], $body, olympia_mail_headers( $s ) );
 }
+
+/** Sent when a Stripe Checkout session expires unpaid and the booking is released. */
+function olympia_send_expired_email( $b ) {
+	$s     = olympia_settings();
+	$intro = 'Hi ' . $b['name'] . ', your online payment was not completed in time, so we have released the time you chose. Nothing was charged. You can book again at ' . olympia_booking_page_url() . ' or call us on ' . $s['business_phone'] . '.';
+	$body  = olympia_email_wrap( 'Booking not completed', $intro, olympia_summary_table( $b, $s ), $s );
+	return wp_mail( $b['email'], 'Booking not completed ' . $b['reference'], $body, olympia_mail_headers( $s ) );
+}

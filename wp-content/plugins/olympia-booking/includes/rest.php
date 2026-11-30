@@ -142,16 +142,19 @@ function olympia_rest_create_booking( WP_REST_Request $req ) {
 	if ( ! in_array( $slot, olympia_parse_slots( $s['slots'] ), true ) ) {
 		return olympia_err( 'olympia_slot', 'Please choose a time.' );
 	}
-	if ( olympia_slot_count( $date, $slot ) >= (int) $s['slot_capacity'] ) {
-		return olympia_err( 'olympia_slot_full', 'Sorry, that time was just taken. Please choose another.', 409 );
-	}
-
 	$name    = $text( 'name', 100 );
 	$phone   = $text( 'phone', 30 );
 	$email   = isset( $p['email'] ) && is_scalar( $p['email'] ) ? sanitize_email( (string) $p['email'] ) : '';
 	$address = $text( 'address', 200 );
 	if ( '' === $name || strlen( preg_replace( '/\D/', '', $phone ) ) < 8 || ! is_email( $email ) || '' === $address ) {
 		return olympia_err( 'olympia_contact', 'Please enter your name, phone, a valid email and your address.' );
+	}
+
+	// Serialise the capacity check and insert for this slot so concurrent requests cannot both take it.
+	$lock = olympia_slot_lock( $date, $slot );
+	if ( olympia_slot_count( $date, $slot ) >= (int) $s['slot_capacity'] ) {
+		olympia_slot_unlock( $lock );
+		return olympia_err( 'olympia_slot_full', 'Sorry, that time was just taken. Please choose another.', 409 );
 	}
 
 	$data = array(
@@ -182,11 +185,13 @@ function olympia_rest_create_booking( WP_REST_Request $req ) {
 	);
 	$id = olympia_insert_booking( $data );
 	if ( is_wp_error( $id ) ) {
+		olympia_slot_unlock( $lock );
 		return olympia_err( 'olympia_save', 'Sorry, we could not save your booking. Please call us.', 500 );
 	}
 	// Re-check after insert: concurrent requests can both pass the earlier check.
 	// The earliest bookings (lowest IDs) keep the slot; later ones are removed.
 	$held = olympia_slot_ids( $date, $slot );
+	olympia_slot_unlock( $lock );
 	if ( array_search( $id, $held, true ) >= (int) $s['slot_capacity'] ) {
 		wp_delete_post( $id, true );
 		return olympia_err( 'olympia_slot_full', 'Sorry, that time was just taken. Please choose another.', 409 );

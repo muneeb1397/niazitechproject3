@@ -18,7 +18,7 @@ $map  = 'https://www.google.com/maps?q=' . rawurlencode( olympia_map_query() ) .
 			<ul class="hero__points">
 				<li>Regular cleans from $<?php echo esc_html( $rate ); ?> per hour</li>
 				<li>See your price before you book</li>
-				<li>Pay after the clean</li>
+				<li><?php echo olympia_pays_online() ? 'Secure online payment' : 'Pay after the clean'; ?></li>
 			</ul>
 			<div class="btn-row">
 				<a class="btn" href="<?php echo esc_url( $book ); ?>">Book Now</a>
@@ -49,9 +49,8 @@ $map  = 'https://www.google.com/maps?q=' . rawurlencode( olympia_map_query() ) .
 		<ol class="steps">
 			<li><h3>Tell us about your home</h3><p>Choose a service, the number of hours and any extras. Your price updates as you go.</p></li>
 			<li><h3>Pick a day and time</h3><p>Select a date and a time slot that suits you, then enter your address and contact details.</p></li>
-			<li><h3>Relax while we clean</h3><p>We arrive with the equipment and products, clean your home and you pay once the job is done.</p></li>
+			<li><h3>Relax while we clean</h3><p>We arrive with the equipment and products, and clean your home. <?php echo olympia_pays_online() ? 'You pay securely online when you book.' : 'You pay once the job is done.'; ?></p></li>
 		</ol>
-		<div class="media" style="margin-top:24px"><?php echo olympia_slot_image( 'how', 'Cleaning supplies ready on a kitchen bench' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 	</div>
 </section>
 
@@ -110,7 +109,7 @@ $map  = 'https://www.google.com/maps?q=' . rawurlencode( olympia_map_query() ) .
 		<details><summary>Do I need to be home?</summary><p>No. Many customers leave access instructions in the booking form. If you prefer to be home, that is fine too.</p></details>
 		<details><summary>What do I need to provide?</summary><p>Nothing. We bring the products and equipment. If you want us to use a particular product, tell us in the booking notes.</p></details>
 		<details><summary>How is the price worked out?</summary><p>The price is the number of hours multiplied by the hourly rate, plus any extras with a set price. You see the total before you confirm. The minimum booking is <?php echo esc_html( $b['min_hours'] ); ?> hours.</p></details>
-		<details><summary>When do I pay?</summary><p>You pay after the clean unless we have switched on online payment. We will tell you at booking.</p></details>
+		<details><summary>When do I pay?</summary><p><?php echo olympia_pays_online() ? 'You pay securely online by card when you confirm your booking.' : 'You pay after the clean. We will confirm the payment options when you book.'; ?></p></details>
 		<details><summary>How many hours should I book?</summary><p>As a guide, a small unit takes 2 to 3 hours and a family home 3 to 5 hours. Contact us if you are unsure and we will help you decide.</p></details>
 		<details><summary>Can I change or cancel a booking?</summary><p>Yes. Contact us as early as you can. See our <a href="<?php echo esc_url( olympia_page_url( 'terms' ) ); ?>">terms</a> for details.</p></details>
 	</div>

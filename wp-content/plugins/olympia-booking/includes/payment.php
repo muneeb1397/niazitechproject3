@@ -151,6 +151,7 @@ function olympia_stripe_webhook( WP_REST_Request $req ) {
 		$b   = $id ? olympia_get_booking( $id ) : null;
 		if ( $b && 'stripe' === $b['payment_method'] && 'unpaid' === $b['payment_status'] && 'pending' === $b['status'] ) {
 			olympia_update_booking( $id, array( 'status' => 'cancelled' ) );
+			olympia_send_expired_email( olympia_get_booking( $id ) );
 		}
 	}
 	return new WP_REST_Response( array( 'received' => true ), 200 );

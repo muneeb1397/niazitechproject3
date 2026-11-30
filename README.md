@@ -14,6 +14,7 @@ Custom WordPress theme (`wp-content/themes/olympia-cleaning`) and booking plugin
 
 ## Docs
 
+- `docs/SYSTEM-GUIDE.md` start here: how the whole system works and how to configure it
 - `docs/SETUP.md` generic setup, SMTP, Maps, WhatsApp, Stripe, SEO and performance
 - `docs/HOSTINGER-DEPLOYMENT.md` full Hostinger deployment guide
 - `docs/CLIENT-HANDOVER.md` non-technical guide for the owner

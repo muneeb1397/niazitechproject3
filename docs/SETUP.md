@@ -49,7 +49,7 @@ Enter the number in **Olympia > Settings > Business details > WhatsApp number** 
 
 Payment is OFF by default (pay after the clean). To enable:
 
-1. Create the webhook in Stripe for `https://YOUR-DOMAIN/wp-json/olympia/v1/stripe-webhook`, event `checkout.session.completed`.
+1. Create the webhook in Stripe for `https://YOUR-DOMAIN/wp-json/olympia/v1/stripe-webhook`, event `checkout.session.completed` and `checkout.session.expired`.
 2. In **Olympia > Settings > Payments (Stripe)** paste the **Publishable key**, **Secret key** and **Webhook signing secret**, tick **Take payment online**, save.
 3. Test with Stripe test keys and card `4242 4242 4242 4242` before using live keys.
 

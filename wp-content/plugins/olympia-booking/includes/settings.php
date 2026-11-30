@@ -176,7 +176,7 @@ function olympia_render_settings_page() {
 				<tr><th>Take payment online</th><td><label><input type="checkbox" name="olympia_settings[stripe_enabled]" value="1" <?php checked( $s['stripe_enabled'], 1 ); ?>> Enable Stripe Checkout (default OFF: customers pay after the clean)</label></td></tr>
 				<tr><th>Publishable key</th><td><?php $f( 'stripe_publishable' ); ?></td></tr>
 				<tr><th>Secret key</th><td><?php $f( 'stripe_secret', 'password' ); ?></td></tr>
-				<tr><th>Webhook signing secret</th><td><?php $f( 'stripe_webhook_secret', 'password' ); ?><p class="description">Webhook URL to add in Stripe: <code><?php echo esc_html( rest_url( 'olympia/v1/stripe-webhook' ) ); ?></code> (event: checkout.session.completed)</p></td></tr>
+				<tr><th>Webhook signing secret</th><td><?php $f( 'stripe_webhook_secret', 'password' ); ?><p class="description">Webhook URL to add in Stripe: <code><?php echo esc_html( rest_url( 'olympia/v1/stripe-webhook' ) ); ?></code> (events: checkout.session.completed and checkout.session.expired)</p></td></tr>
 			</table>
 
 			<h2>Emails</h2>

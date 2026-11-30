@@ -118,7 +118,7 @@ Hostinger runs LiteSpeed web servers, so the free **LiteSpeed Cache** plugin wor
 Payment is OFF by default and customers pay after the clean. To turn it on:
 
 1. In the Stripe dashboard (Developers > API keys) copy the **Publishable key** and **Secret key**. Use test keys first.
-2. Developers > **Webhooks** > **Add endpoint**. URL: `https://YOUR-DOMAIN/wp-json/olympia/v1/stripe-webhook`. Event: `checkout.session.completed`. Copy the **Signing secret**.
+2. Developers > **Webhooks** > **Add endpoint**. URL: `https://YOUR-DOMAIN/wp-json/olympia/v1/stripe-webhook`. Event: `checkout.session.completed` and `checkout.session.expired`. Copy the **Signing secret**.
 3. In WordPress open **Olympia > Settings > Payments (Stripe)**. Paste the **Publishable key**, **Secret key** and **Webhook signing secret**, tick **Take payment online** and save.
 4. Make a test booking with Stripe's test card `4242 4242 4242 4242`. Check the booking turns paid and confirmed under **Olympia > Bookings**.
 5. Swap in the live keys and a live webhook endpoint, then test again with a small real payment you can refund.

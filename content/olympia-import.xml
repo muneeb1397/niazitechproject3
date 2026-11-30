@@ -53,7 +53,7 @@
 		<link>https://example.com.au/book/</link>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<guid isPermaLink="false">https://example.com.au/?page_id=102</guid>
-		<content:encoded><![CDATA[<p>Choose your service and hours, check your suburb, pick a time and send your booking. You pay after the clean.</p>
+		<content:encoded><![CDATA[<p>Choose your service and hours, check your suburb, pick a time and send your booking. You will see how payment works before you confirm.</p>
 [olympia_booking_form]
 ]]></content:encoded>
 		<excerpt:encoded><![CDATA[]]></excerpt:encoded>

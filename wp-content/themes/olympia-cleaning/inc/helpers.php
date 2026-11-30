@@ -142,3 +142,8 @@ function olympia_fallback_menu() {
 	}
 	echo '</ul>';
 }
+
+/** True when the booking plugin is active and takes payment online (Stripe on). Used to keep copy accurate. */
+function olympia_pays_online() {
+	return function_exists( 'olympia_stripe_active' ) && function_exists( 'olympia_settings' ) && olympia_stripe_active( olympia_settings() );
+}
