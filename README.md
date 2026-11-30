@@ -1,11 +1,13 @@
 # Olympia Cleaning release downloads
 
-Built from commit `1dc8e32` of `main`.
+Built from branch `fix/full-test` at commit `71847e8` (PR #4, not merged into `main` yet).
+
+Changelog: frozen booking form fixed, customer emails on confirm/expiry/dropdown cancel, slot lock, payment wording follows the Stripe setting.
 
 | File | SHA-256 |
 | --- | --- |
-| olympia-cleaning-theme.zip | `0276540ff2d1b4b4cee64baa5fd9dcb58691d75d202efd8a2ca06d4b8e509cca` |
-| olympia-booking-plugin.zip | `1417be517c5938a17d1299be45490ba67b9cd44950a5351968237224bc1c5528` |
+| olympia-cleaning-theme.zip | `b361825165c71b62d18f7e718ede3b6f4a1d4e772662c9eb543eeca87dcc2ca0` |
+| olympia-booking-plugin.zip | `b7339e2069dc4653f33fa606a07fa9075881d5c937984c9d4bbb2db87eb56ce9` |
 
 ## Install
 
